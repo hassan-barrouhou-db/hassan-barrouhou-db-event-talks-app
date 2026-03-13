@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Today</title>
+    <style>
+body {
+    font-family: sans-serif;
+    margin: 0;
+    background-color: #f4f4f4;
+}
+
+header {
+    background-color: #333;
+    color: #fff;
+    padding: 1rem;
+    text-align: center;
+}
+
+.search-container {
+    margin-top: 1rem;
+}
+
+#searchInput {
+    padding: 0.5rem;
+    width: 80%;
+    max-width: 400px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+#scheduleContainer {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 1rem;
+}
+
+.talk {
+    background-color: #fff;
+    border-radius: 5px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.talk-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.talk-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.talk-time {
+    font-size: 1.1rem;
+    color: #666;
+}
+
+.talk-speakers {
+    font-style: italic;
+    margin-bottom: 1rem;
+}
+
+.talk-categories {
+    margin-top: 1rem;
+}
+
+.talk-category {
+    display: inline-block;
+    background-color: #eee;
+    padding: 0.3rem 0.6rem;
+    border-radius: 3px;
+    margin-right: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.break {
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+    padding: 1.5rem;
+    background-color: #ddd;
+    border-radius: 5px;
+    margin-bottom: 1.5rem;
+}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Tech Talks Today</h1>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search by category...">
+        </div>
+    </header>
+    <main id="scheduleContainer">
+    </main>
+    <script type="module">
+const talks = [
+  {
+    "title": "The Future of Artificial Intelligence",
+    "speakers": ["John Doe"],
+    "category": ["AI", "Machine Learning"],
+    "duration": 60,
+    "description": "A deep dive into the future of AI and its potential impact on society."
+  },
+  {
+    "title": "Building Scalable Web Applications",
+    "speakers": ["Jane Smith"],
+    "category": ["Web Development", "Scalability"],
+    "duration": 60,
+    "description": "Learn how to build web applications that can handle millions of users."
+  },
+  {
+    "title": "The Rise of Quantum Computing",
+    "speakers": ["Peter Jones", "Mary Williams"],
+    "category": ["Quantum Computing", "Technology"],
+    "duration": 60,
+    "description": "An introduction to the mind-bending world of quantum computing."
+  },
+  {
+    "title": "Cybersecurity in the Modern Age",
+    "speakers": ["David Brown"],
+    "category": ["Cybersecurity", "Security"],
+    "duration": 60,
+    "description": "Protecting your digital assets in an increasingly connected world."
+  },
+  {
+    "title": "The Power of Big Data",
+    "speakers": ["Susan Garcia"],
+    "category": ["Big Data", "Data Science"],
+    "duration": 60,
+    "description": "Harnessing the power of big data to drive business decisions."
+  },
+  {
+    "title": "The Art of User Experience Design",
+    "speakers": ["Michael Miller"],
+    "category": ["UX Design", "Design"],
+    "duration": 60,
+    "description": "Creating intuitive and engaging user experiences."
+  }
+];
+
+const scheduleContainer = document.getElementById('scheduleContainer');
+const searchInput = document.getElementById('searchInput');
+
+function formatTime(date) {
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function createTalkElement(talk, startTime, endTime) {
+    const talkElement = document.createElement('div');
+    talkElement.classList.add('talk');
+
+    const talkHeader = document.createElement('div');
+    talkHeader.classList.add('talk-header');
+
+    const titleElement = document.createElement('div');
+    titleElement.classList.add('talk-title');
+    titleElement.textContent = talk.title;
+
+    const timeElement = document.createElement('div');
+    timeElement.classList.add('talk-time');
+    timeElement.textContent = `${formatTime(startTime)} - ${formatTime(endTime)}`;
+
+    talkHeader.appendChild(titleElement);
+    talkHeader.appendChild(timeElement);
+
+    const speakersElement = document.createElement('div');
+    speakersElement.classList.add('talk-speakers');
+    speakersElement.textContent = `By: ${talk.speakers.join(', ')}`;
+
+    const descriptionElement = document.createElement('div');
+    descriptionElement.textContent = talk.description;
+
+    const categoriesElement = document.createElement('div');
+    categoriesElement.classList.add('talk-categories');
+    talk.category.forEach(category => {
+        const categoryElement = document.createElement('span');
+        categoryElement.classList.add('talk-category');
+        categoryElement.textContent = category;
+        categoriesElement.appendChild(categoryElement);
+    });
+
+    talkElement.appendChild(talkHeader);
+    talkElement.appendChild(speakersElement);
+    talkElement.appendChild(descriptionElement);
+    talkElement.appendChild(categoriesElement);
+
+    return talkElement;
+}
+
+function createBreakElement(name, startTime, endTime) {
+    const breakElement = document.createElement('div');
+    breakElement.classList.add('break');
+    breakElement.textContent = `${name} (${formatTime(startTime)} - ${formatTime(endTime)})`;
+    return breakElement;
+}
+
+function renderSchedule(filteredTalks) {
+    scheduleContainer.innerHTML = '';
+    let currentTime = new Date();
+    currentTime.setHours(10, 0, 0, 0); 
+
+    let talkCounter = 0;
+    filteredTalks.forEach(talk => {
+        const startTime = new Date(currentTime);
+        const endTime = new Date(startTime.getTime() + talk.duration * 60000);
+
+        scheduleContainer.appendChild(createTalkElement(talk, startTime, endTime));
+        
+        currentTime = new Date(endTime.getTime() + 10 * 60000); 
+        talkCounter++;
+
+        if (talkCounter === 3) {
+            const lunchStartTime = new Date(currentTime);
+            const lunchEndTime = new Date(lunchStartTime.getTime() + 60 * 60000);
+            scheduleContainer.appendChild(createBreakElement('Lunch Break', lunchStartTime, lunchEndTime));
+            currentTime = lunchEndTime;
+        }
+    });
+}
+
+function filterTalks() {
+    const searchTerm = searchInput.value.toLowerCase();
+    const filteredTalks = talks.filter(talk =>
+        talk.category.some(category => category.toLowerCase().includes(searchTerm))
+    );
+    renderSchedule(filteredTalks);
+}
+
+searchInput.addEventListener('input', filterTalks);
+
+renderSchedule(talks);
+    </script>
+</body>
+</html>
